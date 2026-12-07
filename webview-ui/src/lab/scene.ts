@@ -39,7 +39,9 @@ const num = (v: unknown, fallback = 0): number =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 const strOrNull = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
 const list = (v: unknown): Array<Record<string, unknown>> =>
-  Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === 'object') : [];
+  Array.isArray(v)
+    ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
+    : [];
 
 /** Parse a `labScene` message defensively (it crosses a process boundary). */
 export function parseLabScene(msg: Record<string, unknown>): LabScene {

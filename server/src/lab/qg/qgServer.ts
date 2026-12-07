@@ -111,7 +111,8 @@ async function main(): Promise<void> {
       socket.close(4003, 'origine refusée');
       return;
     }
-    const onAdded = (id: number, agent: AgentState) => safeSend(socket, agentCreatedMessage(id, agent));
+    const onAdded = (id: number, agent: AgentState) =>
+      safeSend(socket, agentCreatedMessage(id, agent));
     const onRemoved = (id: number) => safeSend(socket, { type: 'agentClosed', id });
     const onBroadcast = (message: Record<string, unknown>) => {
       if (PRIVILEGED_BROADCAST_TYPES.has(String(message.type))) return;

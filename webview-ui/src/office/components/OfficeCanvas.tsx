@@ -216,7 +216,8 @@ export function OfficeCanvas({
         );
         offsetRef.current = { x: offsetX, y: offsetY };
         // Lab fork (ADR-016): the Néon nuit pass, off while the layout is being edited.
-        if (!isEditMode) renderLab(ctx, officeState, { offsetX, offsetY, zoom, width: w, height: h });
+        if (!isEditMode)
+          renderLab(ctx, officeState, { offsetX, offsetY, zoom, width: w, height: h });
 
         // Store delete/rotate button bounds for hit-testing
         deleteButtonBoundsRef.current = editorRender?.deleteButtonBounds ?? null;

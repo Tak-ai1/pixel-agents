@@ -166,7 +166,8 @@ function facadeTiles(layout: OfficeLayout, office: OfficeState): number[][] {
     for (let c = 0; c < layout.cols; c++) {
       if (map[r]?.[c] !== TileType.WALL) continue;
       const below = map[r + 1]?.[c];
-      if (below !== undefined && below !== TileType.WALL && below !== TileType.VOID) out.push([c, r]);
+      if (below !== undefined && below !== TileType.WALL && below !== TileType.VOID)
+        out.push([c, r]);
     }
   }
   return out;
@@ -267,7 +268,8 @@ function drawFacade(
     ctx.beginPath();
     for (let i = 0; i < 160; i++) {
       const x = left + hash(i) * width + ((t * 20 * z) % (6 * z));
-      const y = top + ((hash(i + 500) * (bottom - top) + t * (60 + hash(i) * 40) * z) % (bottom - top));
+      const y =
+        top + ((hash(i + 500) * (bottom - top) + t * (60 + hash(i) * 40) * z) % (bottom - top));
       ctx.moveTo(x, y);
       ctx.lineTo(x - 0.8 * z, y + 3 * z);
     }
@@ -515,7 +517,15 @@ function drawMeetings(
       ctx.lineWidth = Math.max(1, 0.5 * z);
       ctx.beginPath();
       const spin = fx === 'coupe' ? k : t * (0.8 + k * 0.5) + k;
-      ctx.ellipse(cx, cy - 6 * z, r * (1 - k * 0.22), r * 0.35 * (1 + k * 0.4), spin, 0, Math.PI * 2);
+      ctx.ellipse(
+        cx,
+        cy - 6 * z,
+        r * (1 - k * 0.22),
+        r * 0.35 * (1 + k * 0.4),
+        spin,
+        0,
+        Math.PI * 2,
+      );
       ctx.stroke();
     }
     glow(ctx, cx, cy - 6 * z, r * 1.6, NEON.cyan, active ? 0.4 : 0.2);
@@ -732,7 +742,9 @@ function drawHud(
 
   // Status chips, top-left
   const chips: Array<[string, string]> = [];
-  chips.push(scene.online ? ['FLUX EN DIRECT', NEON.green] : ['FLUX COUPÉ, RECONNEXION…', NEON.amber]);
+  chips.push(
+    scene.online ? ['FLUX EN DIRECT', NEON.green] : ['FLUX COUPÉ, RECONNEXION…', NEON.amber],
+  );
   if (scene.pending > 0) chips.push([`SIGNATURE ATTENDUE : ${scene.pending}`, NEON.amber]);
   if (scene.breaker) chips.push(['COUPE-CIRCUIT', NEON.red]);
   const jailed = labDirector.cellViews().filter((c) => c.state !== 'empty').length;
@@ -758,4 +770,3 @@ function drawHud(
   }
   ctx.restore();
 }
-

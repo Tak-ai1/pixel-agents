@@ -32,20 +32,24 @@ function scenes(store: AgentStateStore): Array<Record<string, unknown>> {
 
 describe('lab scene: ticker lines', () => {
   it('describes what matters, in French, and skips the noise', () => {
-    expect(describeEvent({ type: 'tour.debut', agent: 'alfred', prenom: 'Hamid', mode: 'voix' })).toBe(
-      'Alfred répond à Hamid (voix)',
-    );
-    expect(describeEvent({ type: 'delegation.debut', de: 'alfred', vers: 'socrate', id: 'd' })).toBe(
-      'Alfred consulte Socrate au Conseil',
-    );
+    expect(
+      describeEvent({ type: 'tour.debut', agent: 'alfred', prenom: 'Hamid', mode: 'voix' }),
+    ).toBe('Alfred répond à Hamid (voix)');
+    expect(
+      describeEvent({ type: 'delegation.debut', de: 'alfred', vers: 'socrate', id: 'd' }),
+    ).toBe('Alfred consulte Socrate au Conseil');
     expect(
       describeEvent({ type: 'courtier.attente', id: 'a', action: 'redemarrage', cible: 'grafana' }),
     ).toBe('Courtier : redémarrer grafana, attend ta signature');
     expect(describeEvent({ type: 'intrus.arrivee', id: 'i', pays: 'Chili' })).toBe(
       'Intrus (Chili) au port 22 : escorté au pot de miel',
     );
-    expect(describeEvent({ type: 'outil.fin', agent: 'socrate', outil: 'journaux', id: 'o' })).toBeNull();
-    expect(describeEvent({ type: 'delegation.fin', de: 'alfred', vers: 'socrate', id: 'd' })).toBeNull();
+    expect(
+      describeEvent({ type: 'outil.fin', agent: 'socrate', outil: 'journaux', id: 'o' }),
+    ).toBeNull();
+    expect(
+      describeEvent({ type: 'delegation.fin', de: 'alfred', vers: 'socrate', id: 'd' }),
+    ).toBeNull();
     expect(describeEvent({ type: 'tour.debut', agent: 'inconnu' })).toBeNull();
     expect(describeEvent('nope')).toBeNull();
   });
@@ -53,7 +57,9 @@ describe('lab scene: ticker lines', () => {
   it('names a departing intruder from the state before the event', () => {
     const state = idle();
     applyLabEvent(state, { type: 'intrus.arrivee', id: 'z', pays: 'Brésil' });
-    expect(describeEvent({ type: 'intrus.depart', id: 'z' }, state)).toBe('Intrus (Brésil) reparti');
+    expect(describeEvent({ type: 'intrus.depart', id: 'z' }, state)).toBe(
+      'Intrus (Brésil) reparti',
+    );
   });
 
   it('reads epoch seconds and milliseconds', () => {
@@ -70,7 +76,10 @@ describe('lab scene: ticker lines', () => {
     }));
     const lines = tickerFromHistory(history);
     expect(lines).toHaveLength(TICKER_SIZE);
-    expect(lines.at(-1)).toEqual({ ts: (1_000 + TICKER_SIZE + 9) * 1000, text: 'Future prend un tour' });
+    expect(lines.at(-1)).toEqual({
+      ts: (1_000 + TICKER_SIZE + 9) * 1000,
+      text: 'Future prend un tour',
+    });
     expect(tickerFromHistory(null)).toEqual([]);
   });
 });
@@ -103,8 +112,23 @@ describe('lab scene: staging', () => {
     const state = idle();
     applyLabEvent(state, { type: 'delegation.debut', de: 'alfred', vers: 'socrate', id: 'd1' });
     applyLabEvent(state, { type: 'courtier.coupe_circuit' });
-    const scene = labScene(state, false, new Map([['alfred', 1], ['socrate', 2]]), new Map(), []);
-    expect(scene).toMatchObject({ online: false, meetings: [], pending: 0, breaker: false, busy: 0 });
+    const scene = labScene(
+      state,
+      false,
+      new Map([
+        ['alfred', 1],
+        ['socrate', 2],
+      ]),
+      new Map(),
+      [],
+    );
+    expect(scene).toMatchObject({
+      online: false,
+      meetings: [],
+      pending: 0,
+      breaker: false,
+      busy: 0,
+    });
   });
 });
 

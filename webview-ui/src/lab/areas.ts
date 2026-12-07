@@ -76,7 +76,10 @@ function tilesByArea(layout: OfficeLayout): Map<string, Tile[]> {
 }
 
 function centroidPick(tiles: Tile[]): Tile {
-  const c = tiles.reduce((a, t) => ({ col: a.col + t.col, row: a.row + t.row }), { col: 0, row: 0 });
+  const c = tiles.reduce((a, t) => ({ col: a.col + t.col, row: a.row + t.row }), {
+    col: 0,
+    row: 0,
+  });
   const cx = c.col / tiles.length;
   const cy = c.row / tiles.length;
   return tiles.reduce((best, t) =>

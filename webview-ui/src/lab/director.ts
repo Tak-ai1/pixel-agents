@@ -281,7 +281,9 @@ export class LabDirector {
           ...sides.map((dc) => ({ col: prisoner.tileCol + dc, row: prisoner.tileRow - 1 })),
           { col: prisoner.tileCol, row: prisoner.tileRow - 1 - i },
         ];
-        const spot = spots.find((t) => isWalkable(t.col, t.row, office.tileMap, office.blockedTiles));
+        const spot = spots.find((t) =>
+          isWalkable(t.col, t.row, office.tileMap, office.blockedTiles),
+        );
         if (spot) g.ch.labPin = { ...spot, dir: i === 0 ? Direction.RIGHT : Direction.LEFT };
       } else if (p && p.trail.length > 0) {
         // Walk it to its cell, a step or two behind it.

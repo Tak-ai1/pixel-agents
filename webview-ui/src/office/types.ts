@@ -175,7 +175,16 @@ export interface Blinker {
   blinkShut: number;
 }
 
+/** Lab fork (ADR-016): a tile the QG staging holds a character at (walk there, then stay). */
+export interface LabPin {
+  col: number;
+  row: number;
+  dir?: Direction;
+}
+
 export interface Character extends Blinker {
+  /** Lab fork (ADR-016): set by the QG staging; null/absent = upstream behaviour. */
+  labPin?: LabPin | null;
   id: number;
   state: CharacterState;
   dir: Direction;

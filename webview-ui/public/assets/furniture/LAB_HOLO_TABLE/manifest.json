@@ -1,0 +1,14 @@
+{
+  "id": "LAB_HOLO_TABLE",
+  "name": "Table holographique",
+  "category": "misc",
+  "type": "asset",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 1,
+  "file": "LAB_HOLO_TABLE.png",
+  "width": 48,
+  "height": 32,
+  "footprintW": 3,
+  "footprintH": 2
+}

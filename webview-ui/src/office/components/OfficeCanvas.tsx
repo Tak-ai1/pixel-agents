@@ -9,6 +9,9 @@ import {
   ZOOM_MIN,
   ZOOM_SCROLL_THRESHOLD,
 } from '../../constants.js';
+import { labDirector } from '../../lab/director.js';
+import { LabHud } from '../../lab/LabHud.js';
+import { renderLab } from '../../lab/neon.js';
 import { unlockAudio } from '../../notificationSound.js';
 import { transport } from '../../transport/index.js';
 import { furnitureAt } from '../editor/editorActions.js';
@@ -137,6 +140,8 @@ export function OfficeCanvas({
     const loop = startGameLoop(canvas, {
       update: (dt) => {
         officeState.update(dt);
+        // Lab fork (ADR-016): the QG staging (meetings, guards, cells).
+        labDirector.update(officeState, dt);
       },
       render: (ctx) => {
         // Canvas dimensions are in device pixels
@@ -210,6 +215,8 @@ export function OfficeCanvas({
           officeState.pets,
         );
         offsetRef.current = { x: offsetX, y: offsetY };
+        // Lab fork (ADR-016): the Néon nuit pass, off while the layout is being edited.
+        if (!isEditMode) renderLab(ctx, officeState, { offsetX, offsetY, zoom, width: w, height: h });
 
         // Store delete/rotate button bounds for hit-testing
         deleteButtonBoundsRef.current = editorRender?.deleteButtonBounds ?? null;
@@ -832,6 +839,7 @@ export function OfficeCanvas({
         onContextMenu={handleContextMenu}
         className="block touch-none"
       />
+      {!isEditMode && <LabHud />}
     </div>
   );
 }

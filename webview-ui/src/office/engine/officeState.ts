@@ -14,6 +14,8 @@ import {
   PET_HIT_HEIGHT,
   WAITING_BUBBLE_DURATION_SEC,
 } from '../../constants.js';
+import { withLabAreas } from '../../lab/areas.js';
+import { labDirector } from '../../lab/director.js';
 import { contextUsedShare } from '../contextGauge.js';
 import { getAnimationFrames, getCatalogEntry, getOnStateType } from '../layout/furnitureCatalog.js';
 import {
@@ -125,7 +127,7 @@ export class OfficeState {
    * Populated by useExtensionMessages on `areaMappingsLoaded`. Consulted by
    * `findFreeSeat()` to bias new agents toward seats inside their Directory's Area.
    */
-  areaMappings: Record<string, string[]> = {};
+  areaMappings: Record<string, string[]> = withLabAreas({});
 
   /**
    * The first-run consent greeter, deliberately NOT in `characters`.
@@ -150,7 +152,7 @@ export class OfficeState {
   private greeterCameraCancelled = false;
 
   setAreaMappings(mappings: Record<string, string[]>): void {
-    this.areaMappings = mappings;
+    this.areaMappings = withLabAreas(mappings);
   }
 
   constructor(layout?: OfficeLayout) {
@@ -1294,6 +1296,8 @@ export class OfficeState {
   getCharacters(): Character[] {
     const chars = Array.from(this.characters.values());
     if (this.greeter) chars.push(this.greeter);
+    // Lab fork (ADR-016): the QG guards, drawn like anyone but not agents.
+    chars.push(...labDirector.npcs());
     return chars;
   }
 

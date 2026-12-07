@@ -5,6 +5,7 @@ import { handleCastMessage } from '../characters/castMessages.js';
 import { castStore } from '../characters/castStore.js';
 import { startOfficeSync } from '../characters/officeSprites.js';
 import { cardOrderOf } from '../components/cardBar.js';
+import { setLabScene } from '../lab/scene.js';
 import { playDoneSound, playPermissionSound, setSoundEnabled } from '../notificationSound.js';
 import { clearAgentContextUsed, setAgentContextUsed } from '../office/contextGauge.js';
 import type { ExistingAgentMeta, PendingAgent } from '../office/engine/existingAgents.js';
@@ -776,6 +777,9 @@ export function useExtensionMessages(
         setCarpetSprites(sets);
       } else if (msg.type === 'cardOrderLoaded') {
         setCardOrder(msg.order);
+      } else if (msg.type === 'labScene') {
+        // Lab fork (ADR-016): read every frame by the QG staging and render pass.
+        setLabScene(msg);
       } else if (msg.type === 'areaMappingsLoaded') {
         const mappings = (msg.mappings ?? {}) as Record<string, string[]>;
         setAreaMappings(mappings);

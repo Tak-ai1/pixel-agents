@@ -22,14 +22,14 @@ export interface LabCharacter {
   tools: LabTool[];
 }
 
-const AGENT_NAMES: Record<LabAgentId, string> = {
+export const AGENT_NAMES: Record<LabAgentId, string> = {
   alfred: 'Alfred',
   socrate: 'Socrate',
   future: 'Future',
   ember: 'Ember',
 };
 
-const ACTION_LABELS: Record<string, string> = {
+export const ACTION_LABELS: Record<string, string> = {
   redemarrage: 'redémarrer',
   bannissement: 'bannir une adresse',
   notification: 'notifier',

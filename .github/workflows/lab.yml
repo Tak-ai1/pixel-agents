@@ -1,5 +1,7 @@
 # Fork CI (branch `lab`): checks, tests, then the VSIX installed on the lab owner's PC.
 # Nothing is installed by npm on that PC: the package is built here (ADR-015, R-037).
+# Also the QG server (ADR-016): smoke-tested against a fake broadcaster, screenshotted, and
+# its image pushed to GHCR (on `lab` and on manual runs), pinned by digest in lab-infra.
 
 name: lab
 
@@ -46,7 +48,7 @@ jobs:
       - name: Format check
         run: |
           if ! npm run format:check; then
-            npx prettier --write "adapters/vscode/**/*.ts" "server/**/*.ts" "core/src/**/*.ts" > /dev/null
+            npx prettier --write "adapters/vscode/**/*.ts" "server/**/*.ts" "core/src/**/*.ts"               "webview-ui/src/**/*.{ts,tsx,css}" "*.{js,mjs}" "webview-ui/*.{js,ts}" > /dev/null
             git --no-pager diff
             exit 1
           fi
@@ -87,3 +89,63 @@ jobs:
             pixel-agents-lab.vsix
             pixel-agents-lab.vsix.sha256
           retention-days: 30
+
+      - name: Build the QG server
+        run: node scripts/lab/build-qg.mjs
+
+      - name: QG smoke test and screenshots
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/lab/qg-smoke.mjs
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: qg-shots
+          path: qg-shots/
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-qg
+          path: dist-qg/
+          retention-days: 7
+
+  qg-image:
+    name: QG image (GHCR)
+    needs: lab
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/lab')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist-qg
+          path: build/qg/dist-qg
+
+      - name: Build and push
+        env:
+          IMAGE: ghcr.io/tak-ai1/pixel-agents-qg
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p build/qg/server build/qg/webview-ui
+          cp package.json package-lock.json build/qg/
+          cp server/package.json build/qg/server/
+          cp webview-ui/package.json build/qg/webview-ui/
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f docker/qg.Dockerfile -t "$IMAGE:${{ github.sha }}" build/qg
+          docker push "$IMAGE:${{ github.sha }}"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${{ github.sha }}")
+          {
+            echo "## QG image"
+            echo
+            echo '```'
+            echo "$digest"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$digest"

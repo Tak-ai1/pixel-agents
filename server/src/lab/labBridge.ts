@@ -20,7 +20,16 @@ import {
   LAB_ID_BASE,
   LAB_PROJECT_DIR,
   LAB_PROVIDER_ID,
+  SCENE_REPEAT_MS,
 } from './labConstants.js';
+import {
+  describeEvent,
+  eventTime,
+  labScene,
+  TICKER_SIZE,
+  type TickerLine,
+  tickerFromHistory,
+} from './labScene.js';
 import { applyLabEvent, emptyLabState, type LabState, stateFromSnapshot } from './labState.js';
 import { type LabCharacter, labView } from './labView.js';
 
@@ -47,6 +56,11 @@ export class LabBridge {
   /** Departed intruders still shown for a while (see INTRUDER_LINGER_MS). */
   private readonly leaving = new Map<string, { country?: string }>();
   private readonly leaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Ticker lines (history then live) and the last scene sent, as JSON. */
+  private ticker: TickerLine[] = [];
+  private lastScene = '';
+  /** The scene is re-sent now and then, so an office opened later gets it too. */
+  private readonly sceneTimer: ReturnType<typeof setInterval>;
   private readonly onRemoved = (id: number) => {
     // Closed from the office: forget it; the next update brings it back if still wanted.
     for (const [key, s] of this.shown) {
@@ -59,6 +73,8 @@ export class LabBridge {
     private readonly lingerMs = INTRUDER_LINGER_MS,
   ) {
     store.on('agentRemoved', this.onRemoved);
+    this.sceneTimer = setInterval(() => this.sendScene(true), SCENE_REPEAT_MS);
+    this.sceneTimer.unref?.();
   }
 
   /** The cast as currently shown (key → agent id), for tests and diagnostics. */
@@ -68,13 +84,19 @@ export class LabBridge {
 
   snapshot(data: unknown): void {
     this.state = stateFromSnapshot(data);
+    this.ticker = tickerFromHistory((data as { historique?: unknown } | null)?.historique);
     this.online = true;
     this.render();
   }
 
   event(data: unknown): void {
     this.keepDeparting(data);
-    if (applyLabEvent(this.state, data)) this.render();
+    const line = describeEvent(data, this.state);
+    if (line) {
+      const ts = eventTime((data as { ts?: unknown }).ts);
+      this.ticker = [...this.ticker, { ts, text: line }].slice(-TICKER_SIZE);
+    }
+    if (applyLabEvent(this.state, data) || line) this.render();
   }
 
   setOnline(isOnline: boolean): void {
@@ -86,6 +108,7 @@ export class LabBridge {
   /** Remove every lab character (bridge switched off). */
   dispose(): void {
     this.store.off('agentRemoved', this.onRemoved);
+    clearInterval(this.sceneTimer);
     for (const timer of this.leaveTimers.values()) {
       clearTimeout(timer);
     }
@@ -113,6 +136,17 @@ export class LabBridge {
         this.create(key, character);
       }
     }
+    this.sendScene(false);
+  }
+
+  /** Broadcast the scene when it changed (or always, for offices opened since). */
+  private sendScene(always: boolean): void {
+    const ids = new Map([...this.shown].map(([key, s]) => [key, s.agentId]));
+    const scene = labScene(this.state, this.online, ids, this.leaving, this.ticker);
+    const json = JSON.stringify(scene);
+    if (!always && json === this.lastScene) return;
+    this.lastScene = json;
+    this.store.broadcast(scene as unknown as Record<string, unknown>);
   }
 
   /** Before an intruder's departure is applied, keep it on screen for a while. */

@@ -16,6 +16,8 @@ export const LAB_ID_BASE = 500_000;
  * it an intruder would vanish the moment it appears.
  */
 export const INTRUDER_LINGER_MS = 30_000;
+/** The lab scene (ADR-016) is re-sent this often, for offices opened in between. */
+export const SCENE_REPEAT_MS = 5_000;
 
 /** Whether an agent belongs to the lab bridge. */
 export function isLabAgent(agent: { providerId?: string }): boolean {

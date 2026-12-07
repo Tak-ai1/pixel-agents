@@ -1,0 +1,14 @@
+{
+  "id": "LAB_CONSOLE",
+  "name": "Console de garde",
+  "category": "electronics",
+  "type": "asset",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 1,
+  "file": "LAB_CONSOLE.png",
+  "width": 32,
+  "height": 32,
+  "footprintW": 2,
+  "footprintH": 2
+}

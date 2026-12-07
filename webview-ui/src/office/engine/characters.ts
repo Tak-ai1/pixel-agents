@@ -15,7 +15,7 @@ import {
 import { findPath } from '../layout/tileMap.js';
 import type { CharacterSprites } from '../sprites/spriteData.js';
 import { isReadingToolName } from '../toolUtils.js';
-import type { Character, Seat, SpriteData, TileType as TileTypeVal } from '../types.js';
+import type { Character, LabPin, Seat, SpriteData, TileType as TileTypeVal } from '../types.js';
 import { CharacterState, Direction, TILE_SIZE } from '../types.js';
 import { startBlink } from './blink.js';
 
@@ -103,6 +103,12 @@ export function updateCharacter(
   blockedTiles: Set<string>,
 ): void {
   ch.frameTimer += dt;
+
+  // Lab fork (ADR-016): the QG staging holds this character at a tile.
+  if (ch.labPin) {
+    followLabPin(ch, ch.labPin, dt, tileMap, blockedTiles);
+    return;
+  }
 
   switch (ch.state) {
     case CharacterState.TYPE: {
@@ -299,6 +305,48 @@ export function updateCharacter(
       break;
     }
   }
+}
+
+/** Lab fork (ADR-016): walk to the pinned tile, then stand there facing its way. */
+function followLabPin(
+  ch: Character,
+  pin: LabPin,
+  dt: number,
+  tileMap: TileTypeVal[][],
+  blockedTiles: Set<string>,
+): void {
+  const end = ch.path[ch.path.length - 1];
+  if (end && (end.col !== pin.col || end.row !== pin.row)) {
+    // The pin moved: finish the current step, then find the new way.
+    ch.path = ch.moveProgress > 0 ? ch.path.slice(0, 1) : [];
+  }
+  const there = ch.tileCol === pin.col && ch.tileRow === pin.row;
+  if (ch.path.length === 0 && !there && ch.moveProgress === 0) {
+    ch.path = findPath(ch.tileCol, ch.tileRow, pin.col, pin.row, tileMap, blockedTiles);
+  }
+  if (ch.path.length > 0) {
+    if (ch.state !== CharacterState.WALK) {
+      ch.state = CharacterState.WALK;
+      ch.frame = 0;
+      ch.frameTimer = 0;
+    }
+    if (ch.frameTimer >= WALK_FRAME_DURATION_SEC) {
+      ch.frameTimer -= WALK_FRAME_DURATION_SEC;
+      ch.frame = (ch.frame + 1) % 4;
+    }
+    stepAlongPath(ch, dt);
+    return;
+  }
+  // Arrived (or no way there: stay put).
+  const center = tileCenter(ch.tileCol, ch.tileRow);
+  ch.x = center.x;
+  ch.y = center.y;
+  if (ch.state !== CharacterState.IDLE) {
+    ch.state = CharacterState.IDLE;
+    ch.frame = 0;
+    ch.frameTimer = 0;
+  }
+  if (there && pin.dir !== undefined) ch.dir = pin.dir;
 }
 
 /** Move along `ch.path` for one frame; on reaching a tile, make it the character's tile. */

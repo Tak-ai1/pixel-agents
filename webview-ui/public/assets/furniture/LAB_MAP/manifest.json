@@ -1,0 +1,14 @@
+{
+  "id": "LAB_MAP",
+  "name": "Carte des intrus",
+  "category": "electronics",
+  "type": "asset",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 1,
+  "file": "LAB_MAP.png",
+  "width": 48,
+  "height": 32,
+  "footprintW": 3,
+  "footprintH": 2
+}

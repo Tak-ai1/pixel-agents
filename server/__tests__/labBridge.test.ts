@@ -34,7 +34,10 @@ function idle() {
 
 function recorder(store: AgentStateStore): Array<Record<string, unknown>> {
   const messages: Array<Record<string, unknown>> = [];
-  store.on('broadcast', (m) => messages.push(m));
+  // The lab scene (ADR-016) has its own tests (labScene.test.ts).
+  store.on('broadcast', (m) => {
+    if (m.type !== 'labScene') messages.push(m);
+  });
   return messages;
 }
 

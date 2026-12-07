@@ -7,6 +7,7 @@ import {
   restoreBackgroundSpawns,
   stillRunningSpawns,
 } from './backgroundSpawns.js';
+import { isLabAgent } from './lab/labConstants.js';
 import { getHookProvider } from './transcriptParser.js';
 import type { AgentState } from './types.js';
 
@@ -22,6 +23,8 @@ import type { AgentState } from './types.js';
  *  signal never comes. */
 export function toPersistedAgent(agent: AgentState): PersistedAgent | null {
   if (agent.spawnToolUseId) return null;
+  // Lab agents are rebuilt from the lab broadcaster on every connect (fork: lab bridge).
+  if (isLabAgent(agent)) return null;
   return {
     id: agent.id,
     sessionId: agent.sessionId,

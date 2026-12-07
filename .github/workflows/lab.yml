@@ -1,0 +1,89 @@
+# Fork CI (branch `lab`): checks, tests, then the VSIX installed on the lab owner's PC.
+# Nothing is installed by npm on that PC: the package is built here (ADR-015, R-037).
+
+name: lab
+
+on:
+  push:
+    branches: [lab]
+  pull_request:
+    branches: [lab]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VSCE_VERSION: '4.1.1'
+
+jobs:
+  lab:
+    name: Checks, tests, VSIX
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Type check
+        run: npm run check-types
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: |
+          if ! npm run format:check; then
+            npx prettier --write "adapters/vscode/**/*.ts" "server/**/*.ts" "core/src/**/*.ts" > /dev/null
+            git --no-pager diff
+            exit 1
+          fi
+
+      - name: Webview tests
+        run: npm run test -w webview-ui
+
+      - name: Build
+        run: |
+          npm run build:extension
+          npm run build:webview
+
+      - name: Server tests
+        run: npm run test -w server
+
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high --workspaces --include-workspace-root
+
+      - name: Package VSIX
+        run: |
+          npx --yes "@vscode/vsce@${VSCE_VERSION}" package --allow-star-activation --out pixel-agents-lab.vsix
+          sha256sum pixel-agents-lab.vsix | tee pixel-agents-lab.vsix.sha256
+          {
+            echo "## VSIX"
+            echo
+            echo '```'
+            cat pixel-agents-lab.vsix.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify VSIX in an extension host
+        run: xvfb-run -a node scripts/verify-vsix-package.mjs pixel-agents-lab.vsix
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pixel-agents-lab-vsix
+          path: |
+            pixel-agents-lab.vsix
+            pixel-agents-lab.vsix.sha256
+          retention-days: 30

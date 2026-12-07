@@ -1,9 +1,9 @@
 {
   "name": "pixel-agents",
-  "displayName": "Pixel Agents",
+  "displayName": "Pixel Agents (lab)",
   "description": "Pixel art office where your Claude Code agents come to life as animated characters",
   "version": "1.6.0",
-  "publisher": "pablodelucca",
+  "publisher": "tak-ai1",
   "repository": {
     "type": "git",
     "url": "https://github.com/pixel-agents-hq/pixel-agents"
@@ -53,6 +53,14 @@
       {
         "command": "pixel-agents.exportDefaultLayout",
         "title": "Pixel Agents: Export Layout as Default"
+      },
+      {
+        "command": "pixel-agents.lab.setToken",
+        "title": "Pixel Agents (lab): Set Flux Token"
+      },
+      {
+        "command": "pixel-agents.lab.clearToken",
+        "title": "Pixel Agents (lab): Clear Flux Token"
       }
     ],
     "viewsContainers": {
@@ -85,6 +93,12 @@
           "type": "boolean",
           "default": false,
           "description": "Automatically spawn a Claude Code agent when VS Code starts, if no agents are currently running."
+        },
+        "pixel-agents.lab.fluxUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "HTTPS URL of the lab event stream (Server-Sent Events). Empty: no lab agents. The bearer token is set with the command \"Pixel Agents (lab): Set Flux Token\" and kept in VS Code SecretStorage."
         }
       }
     }

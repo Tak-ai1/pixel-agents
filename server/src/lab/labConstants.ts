@@ -1,0 +1,16 @@
+/** Provider id of the agents the lab bridge owns (never persisted, never scanned). */
+export const LAB_PROVIDER_ID = 'lab';
+
+/** Pseudo project dir of lab agents: not a filesystem path, so it never matches a workspace. */
+export const LAB_PROJECT_DIR = 'lab:';
+
+/**
+ * First id of lab agents. Restored agents keep their persisted ids, so the lab
+ * takes its own range, below the sub-agent shadow store (1_000_000).
+ */
+export const LAB_ID_BASE = 500_000;
+
+/** Whether an agent belongs to the lab bridge. */
+export function isLabAgent(agent: { providerId?: string }): boolean {
+  return agent.providerId === LAB_PROVIDER_ID;
+}

@@ -739,7 +739,7 @@ function drawHud(
   ctx.font = `bold ${Math.round(12 * dpr)}px "Courier New", monospace`;
   ctx.fillText(label, 4 * dpr, y0 + bandH / 2 + dpr);
 
-  // Status chips, top-left
+  // Status chips, top-left, right of the zoom buttons (left 8, 40 wide)
   const chips: Array<[string, string]> = [];
   chips.push(
     scene.online ? ['FLUX EN DIRECT', NEON.green] : ['FLUX COUPÉ, RECONNEXION…', NEON.amber],
@@ -754,7 +754,7 @@ function drawHud(
   }
   if (scene.report) chips.push([`RAPPORT ${scene.report}`, '#a8a0ff']);
   ctx.font = `bold ${Math.round(10 * dpr)}px "Courier New", monospace`;
-  let x = 8 * dpr;
+  let x = 60 * dpr;
   const cy = 10 * dpr;
   for (const [text, color] of chips) {
     const w = ctx.measureText(text).width + 12 * dpr;

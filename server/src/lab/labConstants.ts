@@ -10,6 +10,13 @@ export const LAB_PROJECT_DIR = 'lab:';
  */
 export const LAB_ID_BASE = 500_000;
 
+/**
+ * How long a departed intruder stays in the office. Honeypot sessions last seconds
+ * and the broadcaster reports arrival and departure in the same batch, so without
+ * it an intruder would vanish the moment it appears.
+ */
+export const INTRUDER_LINGER_MS = 30_000;
+
 /** Whether an agent belongs to the lab bridge. */
 export function isLabAgent(agent: { providerId?: string }): boolean {
   return agent.providerId === LAB_PROVIDER_ID;

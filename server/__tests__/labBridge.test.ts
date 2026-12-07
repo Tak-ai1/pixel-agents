@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { toPersistedAgent } from '../src/agentPersistence.js';
 import { AgentStateStore } from '../src/agentStateStore.js';
@@ -176,18 +176,39 @@ describe('lab bridge', () => {
     expect(store.get(broker)!.permissionSent).toBe(false);
   });
 
-  it('lets intruders come and go', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('lets intruders come and go, lingering after they leave', () => {
+    vi.useFakeTimers();
     const store = new AgentStateStore();
-    const bridge = new LabBridge(store);
+    const bridge = new LabBridge(store, 1_000);
     bridge.snapshot({});
     const removed: number[] = [];
     store.on('agentRemoved', (id) => removed.push(id));
+    // Same batch, as the broadcaster sends short honeypot sessions.
     bridge.event({ type: 'intrus.arrivee', id: 'z9', pays: 'Brésil' });
+    bridge.event({ type: 'intrus.depart', id: 'z9' });
     const intruder = bridge.characters.get(`${INTRUDER_PREFIX}z9`)!;
     expect(store.get(intruder)!.directoryName).toBe('Intrus');
-    bridge.event({ type: 'intrus.depart', id: 'z9' });
+    expect([...store.get(intruder)!.activeToolStatuses.values()]).toEqual(['Repart (Brésil)']);
+    expect(removed).toEqual([]);
+    vi.advanceTimersByTime(1_000);
     expect(removed).toEqual([intruder]);
     expect(bridge.characters.has(`${INTRUDER_PREFIX}z9`)).toBe(false);
+  });
+
+  it('stops lingering timers on dispose', () => {
+    vi.useFakeTimers();
+    const store = new AgentStateStore();
+    const bridge = new LabBridge(store, 1_000);
+    bridge.snapshot({});
+    bridge.event({ type: 'intrus.arrivee', id: 'z1' });
+    bridge.event({ type: 'intrus.depart', id: 'z1' });
+    bridge.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(store.size).toBe(0);
   });
 
   it('marks the cast offline, then removes it on dispose', () => {

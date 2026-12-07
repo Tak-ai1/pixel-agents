@@ -15,7 +15,12 @@ import type { AgentStateStore } from '../agentStateStore.js';
 import { readConfig } from '../configPersistence.js';
 import { assignPaletteIfNeeded } from '../paletteAssigner.js';
 import type { AgentState } from '../types.js';
-import { LAB_ID_BASE, LAB_PROJECT_DIR, LAB_PROVIDER_ID } from './labConstants.js';
+import {
+  INTRUDER_LINGER_MS,
+  LAB_ID_BASE,
+  LAB_PROJECT_DIR,
+  LAB_PROVIDER_ID,
+} from './labConstants.js';
 import { applyLabEvent, emptyLabState, type LabState, stateFromSnapshot } from './labState.js';
 import { type LabCharacter, labView } from './labView.js';
 
@@ -39,6 +44,9 @@ export class LabBridge {
   private online = false;
   private nextId = LAB_ID_BASE;
   private readonly shown = new Map<string, Shown>();
+  /** Departed intruders still shown for a while (see INTRUDER_LINGER_MS). */
+  private readonly leaving = new Map<string, { country?: string }>();
+  private readonly leaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly onRemoved = (id: number) => {
     // Closed from the office: forget it; the next update brings it back if still wanted.
     for (const [key, s] of this.shown) {
@@ -46,7 +54,10 @@ export class LabBridge {
     }
   };
 
-  constructor(private readonly store: AgentStateStore) {
+  constructor(
+    private readonly store: AgentStateStore,
+    private readonly lingerMs = INTRUDER_LINGER_MS,
+  ) {
     store.on('agentRemoved', this.onRemoved);
   }
 
@@ -62,6 +73,7 @@ export class LabBridge {
   }
 
   event(data: unknown): void {
+    this.keepDeparting(data);
     if (applyLabEvent(this.state, data)) this.render();
   }
 
@@ -74,6 +86,11 @@ export class LabBridge {
   /** Remove every lab character (bridge switched off). */
   dispose(): void {
     this.store.off('agentRemoved', this.onRemoved);
+    for (const timer of this.leaveTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.leaveTimers.clear();
+    this.leaving.clear();
     for (const { agentId } of [...this.shown.values()]) {
       this.store.delete(agentId);
     }
@@ -81,7 +98,7 @@ export class LabBridge {
   }
 
   private render(): void {
-    const wanted = labView(this.state, this.online);
+    const wanted = labView(this.state, this.online, this.leaving);
     for (const [key, s] of [...this.shown]) {
       if (!wanted.has(key)) {
         this.shown.delete(key);
@@ -96,6 +113,25 @@ export class LabBridge {
         this.create(key, character);
       }
     }
+  }
+
+  /** Before an intruder's departure is applied, keep it on screen for a while. */
+  private keepDeparting(data: unknown): void {
+    const event = data as { type?: unknown; id?: unknown } | null;
+    if (event?.type !== 'intrus.depart' || typeof event.id !== 'string') return;
+    const intruder = this.state.intruders.get(event.id);
+    if (!intruder) return;
+    const id = event.id;
+    this.leaving.set(id, { ...intruder });
+    clearTimeout(this.leaveTimers.get(id));
+    this.leaveTimers.set(
+      id,
+      setTimeout(() => {
+        this.leaveTimers.delete(id);
+        this.leaving.delete(id);
+        this.render();
+      }, this.lingerMs),
+    );
   }
 
   private create(key: string, character: LabCharacter): void {

@@ -45,7 +45,11 @@ function turnStatus(firstName: string | undefined, mode: string | undefined): st
   return mode === 'voix' ? `${who} (voix)` : who;
 }
 
-export function labView(state: LabState, online: boolean): Map<string, LabCharacter> {
+export function labView(
+  state: LabState,
+  online: boolean,
+  leaving: ReadonlyMap<string, { country?: string }> = new Map(),
+): Map<string, LabCharacter> {
   const view = new Map<string, LabCharacter>();
 
   if (!online) {
@@ -142,6 +146,16 @@ export function labView(state: LabState, online: boolean): Map<string, LabCharac
       active: true,
       permission: false,
       tools: [{ id: 'lab-intrus', status: `Rôde depuis : ${where}${others}`, name: 'intrus' }],
+    });
+  }
+  for (const [intruderId, intruder] of leaving) {
+    if (state.intruders.has(intruderId)) continue;
+    const where = intruder.country ?? 'pays inconnu';
+    view.set(`${INTRUDER_PREFIX}${intruderId}`, {
+      label: 'Intrus',
+      active: true,
+      permission: false,
+      tools: [{ id: 'lab-intrus', status: `Repart (${where})`, name: 'intrus' }],
     });
   }
 

@@ -99,6 +99,12 @@
           "default": "",
           "scope": "machine",
           "description": "HTTPS URL of the lab event stream (Server-Sent Events). Empty: no lab agents. The bearer token is set with the command \"Pixel Agents (lab): Set Flux Token\" and kept in VS Code SecretStorage."
+        },
+        "pixel-agents.lab.chatUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "HTTPS base URL of the lab's chat. Clicking a lab agent opens its page there; clicking the broker while an action waits opens the conversation holding its confirmation card. Links only: nothing is sent to the lab."
         }
       }
     }

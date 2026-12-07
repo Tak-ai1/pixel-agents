@@ -54,6 +54,7 @@ import {
 import { collectDirectorySuggestions } from '../../server/src/directorySuggestions.js';
 import { setDirectoryNameResolver, setTerminalAdapter } from '../../server/src/fileWatcher.js';
 import type { JsonFileWatcher } from '../../server/src/jsonFileWatcher.js';
+import { isLabAgent } from '../../server/src/lab/labConstants.js';
 import {
   readLayoutFromFile,
   watchLayoutFile,
@@ -96,6 +97,7 @@ import {
   LAYOUT_REVISION_KEY,
 } from './constants.js';
 import { workspaceDirectories } from './hostDirectories.js';
+import { COMMAND_LAB_OPEN } from './labConstants.js';
 import { VscodeTerminalAdapter } from './vscodeTerminalAdapter.js';
 
 /** Cap on the pending-broadcast queue. If we exceed this, something has gone
@@ -517,7 +519,10 @@ export class PixelAgentsViewProvider implements vscode.WebviewViewProvider {
         }
       } else if (message.type === 'focusAgent') {
         const agent = this.store.get(message.id);
-        if (agent) {
+        // Lab characters have no terminal: open their page in the lab's chat instead (fork).
+        if (agent && isLabAgent(agent)) {
+          void vscode.commands.executeCommand(COMMAND_LAB_OPEN, message.id);
+        } else if (agent) {
           if (agent.terminalRef) {
             agent.terminalRef.show();
           } else if (agent.leadAgentId !== undefined) {

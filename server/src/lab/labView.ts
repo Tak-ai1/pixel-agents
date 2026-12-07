@@ -161,3 +161,18 @@ export function labView(
 
   return view;
 }
+
+/** Broker action ids as the broadcaster's contract allows them (URL-safe), checked again here. */
+const ACTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * Path in the lab's chat that a click on a character opens (ADR-015, links only):
+ * an agent's page, or the conversation holding the latest broker card still waiting.
+ * Null for characters without a page (report, intruders, idle broker).
+ */
+export function labLink(key: string, state: LabState, online: boolean): string | null {
+  if ((LAB_AGENTS as readonly string[]).includes(key)) return `/a/${key}`;
+  if (key !== BROKER_KEY || !online) return null;
+  const latest = [...state.pending.keys()].pop();
+  return latest && ACTION_ID.test(latest) ? `/action/${latest}` : null;
+}

@@ -2,8 +2,8 @@
 
 This fork (branch `lab`) adds one thing to Pixel Agents: the agents of a self-hosted
 homelab appear in the office next to the Claude Code sessions. The upstream code is
-kept as is, except for two one-line guards (`agentPersistence.ts`, `fileWatcher.ts`)
-and the wiring in `adapters/vscode/extension.ts`.
+kept as is, except for two one-line guards (`agentPersistence.ts`, `fileWatcher.ts`),
+a click guard (`PixelAgentsViewProvider.ts`) and the wiring in `adapters/vscode/extension.ts`.
 
 ## How it works
 
@@ -16,8 +16,9 @@ and the wiring in `adapters/vscode/extension.ts`.
   office only the differences, with the same messages the hook handler uses.
 - Lab characters are hooks-only external agents with their own id range. They are never
   persisted and never scanned for transcripts: the broadcaster is the source of truth.
-- The office **displays**; it sends nothing back. Confirmations stay in the homelab's own
-  chat, behind its own authentication and signatures.
+- The office **displays**; it sends nothing back (a click only opens a chat page in the
+  browser). Confirmations stay in the homelab's own chat, behind its own authentication
+  and signatures.
 
 ## Settings
 
@@ -25,6 +26,11 @@ and the wiring in `adapters/vscode/extension.ts`.
   the bridge.
 - Token: command **Pixel Agents (lab): Set Flux Token**. It is stored in VS Code
   SecretStorage (the OS credential store), never in `settings.json`.
+- `pixel-agents.lab.chatUrl`: HTTPS base URL of the homelab's chat (machine scope).
+  Clicking a lab agent opens its page there (`/a/<agent>`); clicking the broker while an
+  action waits opens the conversation holding its confirmation card (`/action/<id>`, the
+  latest one). These are links opened in the browser: the chat checks its own session and
+  the owner, and the office still sends nothing to the homelab.
 
 ## Look of the lab agents
 

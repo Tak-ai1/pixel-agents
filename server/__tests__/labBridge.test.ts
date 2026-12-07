@@ -179,6 +179,35 @@ describe('lab bridge', () => {
     expect(store.get(broker)!.permissionSent).toBe(false);
   });
 
+  it('links a click to the chat: agent page, latest waiting card, nothing else', () => {
+    const store = new AgentStateStore();
+    const bridge = new LabBridge(store);
+    bridge.snapshot({});
+    const broker = bridge.characters.get(BROKER_KEY)!;
+    expect(bridge.linkFor(bridge.characters.get('future')!)).toBe('/a/future');
+    expect(bridge.linkFor(broker)).toBeNull(); // nothing waits
+    bridge.event({ type: 'courtier.attente', id: 'Ab3_d-1', action: 'redemarrage' });
+    bridge.event({ type: 'courtier.attente', id: 'Zz9', action: 'notification' });
+    expect(bridge.linkFor(broker)).toBe('/action/Zz9');
+    bridge.event({ type: 'courtier.decision', id: 'Zz9', statut: 'refusee' });
+    expect(bridge.linkFor(broker)).toBe('/action/Ab3_d-1');
+    bridge.event({ type: 'courtier.attente', id: '../logout', action: 'notification' });
+    expect(bridge.linkFor(broker)).toBeNull(); // not a card id: no link
+    bridge.event({ type: 'intrus.arrivee', id: 'i1', pays: 'Chili' });
+    expect(bridge.linkFor(bridge.characters.get(`${INTRUDER_PREFIX}i1`)!)).toBeNull();
+    expect(bridge.linkFor(42)).toBeNull(); // not a lab character
+  });
+
+  it('keeps agent links offline, drops stale card links', () => {
+    const store = new AgentStateStore();
+    const bridge = new LabBridge(store);
+    bridge.snapshot({});
+    bridge.event({ type: 'courtier.attente', id: 'a1', action: 'notification' });
+    bridge.setOnline(false);
+    expect(bridge.linkFor(bridge.characters.get('alfred')!)).toBe('/a/alfred');
+    expect(bridge.linkFor(bridge.characters.get(BROKER_KEY)!)).toBeNull();
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });

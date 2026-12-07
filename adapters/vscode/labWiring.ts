@@ -5,7 +5,9 @@ import { FluxClient } from '../../server/src/lab/fluxClient.js';
 import { LabBridge } from '../../server/src/lab/labBridge.js';
 import {
   COMMAND_LAB_CLEAR_TOKEN,
+  COMMAND_LAB_OPEN,
   COMMAND_LAB_SET_TOKEN,
+  CONFIG_KEY_LAB_CHAT_URL,
   CONFIG_KEY_LAB_FLUX_URL,
   LAB_TOKEN_MIN_LENGTH,
   SECRET_KEY_LAB_FLUX_TOKEN,
@@ -75,6 +77,25 @@ export function startLabBridge(
     }),
     vscode.commands.registerCommand(COMMAND_LAB_CLEAR_TOKEN, async () => {
       await context.secrets.delete(SECRET_KEY_LAB_FLUX_TOKEN);
+    }),
+    // Click on a lab character: open its page in the chat, in the browser. A link, never a
+    // command: the chat checks the session and the owner, and confirmations stay its signed cards.
+    vscode.commands.registerCommand(COMMAND_LAB_OPEN, async (agentId: unknown) => {
+      if (typeof agentId !== 'number') return;
+      const path = bridge?.linkFor(agentId);
+      if (!path) return;
+      const base = vscode.workspace
+        .getConfiguration()
+        .get<string>(CONFIG_KEY_LAB_CHAT_URL, '')
+        .trim()
+        .replace(/\/+$/, '');
+      if (!base.startsWith('https://')) {
+        void vscode.window.showInformationMessage(
+          `Pixel Agents (lab) : réglez ${CONFIG_KEY_LAB_CHAT_URL} (HTTPS) pour ouvrir les agents dans le chat.`,
+        );
+        return;
+      }
+      await vscode.env.openExternal(vscode.Uri.parse(`${base}${path}`, true));
     }),
   ];
 

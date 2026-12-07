@@ -31,7 +31,7 @@ import {
   type TickerLine,
 } from './labScene.js';
 import { applyLabEvent, emptyLabState, type LabState, stateFromSnapshot } from './labState.js';
-import { type LabCharacter, labView } from './labView.js';
+import { type LabCharacter, labLink, labView } from './labView.js';
 
 interface Shown {
   agentId: number;
@@ -80,6 +80,14 @@ export class LabBridge {
   /** The cast as currently shown (key → agent id), for tests and diagnostics. */
   get characters(): ReadonlyMap<string, number> {
     return new Map([...this.shown].map(([key, s]) => [key, s.agentId]));
+  }
+
+  /** Chat path a click on this character opens (see labLink), or null. */
+  linkFor(agentId: number): string | null {
+    for (const [key, s] of this.shown) {
+      if (s.agentId === agentId) return labLink(key, this.state, this.online);
+    }
+    return null;
   }
 
   snapshot(data: unknown): void {

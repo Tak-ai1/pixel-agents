@@ -19,7 +19,7 @@ import { isWalkable } from '../office/layout/tileMap.js';
 import { getLoadedCharacterCount } from '../office/sprites/spriteData.js';
 import type { Character, LabPin, OfficeLayout, Seat } from '../office/types.js';
 import { CharacterState, Direction, TILE_SIZE } from '../office/types.js';
-import { type Cell, freeCell, qgGeometry, type QgGeometry, type Tile } from './areas.js';
+import { type Cell, freeCell, type QgGeometry, qgGeometry, type Tile } from './areas.js';
 import { getLabScene } from './scene.js';
 
 const GUARD_IDS = [-900_000_001, -900_000_002];

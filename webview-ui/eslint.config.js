@@ -42,7 +42,14 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/constants.ts', 'src/fonts/**', 'src/office/sprites/**', 'src/characters/art/**'],
+    // Lab fork (ADR-016): src/lab/** is the QG néon render layer, with its own "Néon nuit" palette.
+    files: [
+      'src/constants.ts',
+      'src/fonts/**',
+      'src/office/sprites/**',
+      'src/characters/art/**',
+      'src/lab/**',
+    ],
     rules: {
       'pixel-agents/no-inline-colors': 'off',
       'pixel-agents/pixel-shadow': 'off',

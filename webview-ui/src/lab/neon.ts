@@ -11,7 +11,7 @@
 
 import type { OfficeState } from '../office/engine/officeState.js';
 import type { Character, OfficeLayout } from '../office/types.js';
-import { TileType, TILE_SIZE } from '../office/types.js';
+import { TILE_SIZE, TileType } from '../office/types.js';
 import { labDirector } from './director.js';
 import { type LabEffects, labEffects } from './effects.js';
 import { getLabScene, type LabScene } from './scene.js';

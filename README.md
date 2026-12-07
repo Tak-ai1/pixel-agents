@@ -97,6 +97,11 @@ homelab agents ──► event broadcaster ──SSE (read-only, bearer token)�
 2. Set `pixel-agents.lab.fluxUrl` to the stream's HTTPS URL (machine scope).
 3. Run **Pixel Agents (lab): Set Flux Token**. The token goes to VS Code SecretStorage (the
    OS credential store), never to `settings.json`.
+4. Optional: set `pixel-agents.lab.chatUrl` to the lab chat's HTTPS base URL. Clicking a
+   lab agent then opens its page in the chat (`/a/<agent>`). Clicking the broker while an
+   action waits opens the conversation holding its confirmation card (`/action/<id>`).
+   These are links opened in the browser. The chat checks its own session and the card's
+   owner, and the decision is still the signed button there.
 
 The PC's Claude Code sessions keep working as upstream and sit in the DEV lab.
 

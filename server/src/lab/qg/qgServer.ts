@@ -11,7 +11,8 @@
  *
  * Environment:
  *   LAB_QG_FLUX_URL         stream URL (http:// allowed: internal Docker network)
- *   LAB_QG_FLUX_TOKEN_FILE  file holding the consumer token (never in the environment)
+ *   LAB_QG_FLUX_TOKEN       the consumer token (from the lab's SOPS secrets at deploy time),
+ *   LAB_QG_FLUX_TOKEN_FILE  ...or a file holding it
  *   LAB_QG_PORT             listen port (default 8080)
  *   LAB_QG_HOST             listen address (default 0.0.0.0)
  */
@@ -48,10 +49,11 @@ function required(name: string): string {
   return value;
 }
 
-export function readToken(file: string): string {
-  const token = fs.readFileSync(file, 'utf8').trim();
+export function readToken(env: NodeJS.ProcessEnv): string {
+  const file = env.LAB_QG_FLUX_TOKEN_FILE?.trim();
+  const token = (file ? fs.readFileSync(file, 'utf8') : (env.LAB_QG_FLUX_TOKEN ?? '')).trim();
   if (token.length < MIN_TOKEN_LENGTH) {
-    throw new Error(`jeton de ${file} trop court (${MIN_TOKEN_LENGTH} caractères au moins)`);
+    throw new Error(`jeton du flux absent ou trop court (${MIN_TOKEN_LENGTH} caractères au moins)`);
   }
   return token;
 }
@@ -80,7 +82,7 @@ async function main(): Promise<void> {
   const distRoot = __dirname;
   const staticDir = path.join(distRoot, 'webview');
   const url = required('LAB_QG_FLUX_URL');
-  const token = readToken(required('LAB_QG_FLUX_TOKEN_FILE'));
+  const token = readToken(process.env);
   const port = Number(process.env.LAB_QG_PORT ?? 8080);
   const host = process.env.LAB_QG_HOST ?? '0.0.0.0';
 

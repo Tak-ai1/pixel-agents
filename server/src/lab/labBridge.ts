@@ -27,8 +27,8 @@ import {
   eventTime,
   labScene,
   TICKER_SIZE,
-  type TickerLine,
   tickerFromHistory,
+  type TickerLine,
 } from './labScene.js';
 import { applyLabEvent, emptyLabState, type LabState, stateFromSnapshot } from './labState.js';
 import { type LabCharacter, labView } from './labView.js';

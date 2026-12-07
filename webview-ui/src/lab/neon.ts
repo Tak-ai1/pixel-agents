@@ -124,7 +124,7 @@ export function renderLab(ctx: CanvasRenderingContext2D, office: OfficeState, f:
   drawMap(ctx, layout, S, T, z, t, scene, now);
   if (fx === 'complet') drawCrt(ctx, f);
   ctx.restore();
-  drawHud(ctx, f, scene, now, dt, fx);
+  drawHud(ctx, f, scene, dt, fx);
 }
 
 // ── Floor grid ──────────────────────────────────────────────────────────────
@@ -696,7 +696,6 @@ function drawHud(
   ctx: CanvasRenderingContext2D,
   f: LabFrame,
   scene: LabScene | null,
-  now: number,
   dt: number,
   fx: LabEffects,
 ): void {

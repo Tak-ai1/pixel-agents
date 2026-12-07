@@ -226,7 +226,8 @@ export class LabDirector {
             for (const g of this.guards) g.escorting = id;
           }
           const mine = this.guards.filter((g) => g.escorting === id);
-          const ready = mine.length === 0 || mine.every((g) => near(g.ch, ch, 2));
+          const here = { col: ch.tileCol, row: ch.tileRow };
+          const ready = mine.length === 0 || mine.every((g) => near(g.ch, here, 2));
           if ((p.t >= ARRIVE_MIN_SEC && ready) || p.t >= ARRIVE_MAX_SEC) {
             p.phase = 'escort';
             p.t = 0;

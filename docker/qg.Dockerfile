@@ -12,6 +12,10 @@ RUN npm ci --omit=dev --omit=optional --ignore-scripts --workspaces=false --incl
   && npm cache clean --force
 
 FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+# Links the GHCR package to this repository: needed for the workflow token to push it.
+LABEL org.opencontainers.image.source="https://github.com/Tak-ai1/pixel-agents" \
+      org.opencontainers.image.description="Pixel Agents QG (lab fork): read-only office for the lab admins" \
+      org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production \
     HOME=/home/node \
     LAB_QG_PORT=8080

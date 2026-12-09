@@ -36,7 +36,7 @@ export const WORLD: readonly string[] = [
 /** [longitude, latitude] by normalised French name. */
 const COUNTRIES: Record<string, [number, number]> = {
   chine: [104, 35],
-  'etats-unis': [-98, 39],
+  'etats unis': [-98, 39],
   russie: [45, 56],
   inde: [78, 21],
   bresil: [-51, -10],
@@ -78,9 +78,9 @@ const COUNTRIES: Record<string, [number, number]> = {
   azerbaidjan: [48, 40],
   allemagne: [10, 51],
   france: [2, 46],
-  'pays-bas': [5, 52],
+  'pays bas': [5, 52],
   belgique: [4, 50],
-  'royaume-uni': [-2, 54],
+  'royaume uni': [-2, 54],
   irlande: [-8, 53],
   espagne: [-4, 40],
   portugal: [-8, 39],
@@ -123,7 +123,7 @@ const COUNTRIES: Record<string, [number, number]> = {
   chili: [-71, -33],
   argentine: [-64, -34],
   australie: [134, -25],
-  'nouvelle-zelande': [174, -41],
+  'nouvelle zelande': [174, -41],
 };
 
 export function normaliseCountry(name: string): string {
@@ -131,7 +131,7 @@ export function normaliseCountry(name: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[’']/g, ' ')
+    .replace(/[’'-]/g, ' ') // GeoLite2 writes « États Unis », the table « États-Unis »
     .replace(/\s+/g, ' ')
     .trim();
 }

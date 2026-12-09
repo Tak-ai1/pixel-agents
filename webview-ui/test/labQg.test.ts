@@ -90,7 +90,9 @@ describe('intruders map', () => {
   });
 
   it('finds countries by their French name, accents or not', () => {
-    expect(normaliseCountry('  États-Unis ')).toBe('etats-unis');
+    expect(normaliseCountry('  États-Unis ')).toBe('etats unis');
+    expect(countryPixel('États Unis')).toEqual(countryPixel('États-Unis')); // GeoLite2 spelling
+    expect(countryPixel('Royaume-Uni')).not.toBeNull();
     const china = countryPixel('Chine')!;
     expect(china.x).toBeGreaterThan(30);
     expect(china.y).toBeLessThan(MAP_H / 2);

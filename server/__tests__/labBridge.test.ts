@@ -259,7 +259,7 @@ describe('lab bridge', () => {
     const bridge = new LabBridge(store);
     bridge.snapshot(SNAPSHOT);
     bridge.setOnline(false);
-    expect(store.size).toBe(5);
+    expect(store.size).toBe(6); // the five agents and the broker
     const alfred = store.get(bridge.characters.get('alfred')!)!;
     expect([...alfred.activeToolStatuses.values()]).toEqual(['Flux coupé, reconnexion…']);
     expect(alfred.turnActive).toBe(false);

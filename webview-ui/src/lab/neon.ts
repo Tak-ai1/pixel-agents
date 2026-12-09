@@ -46,6 +46,7 @@ const SIGNS: Record<string, [string, string]> = {
   Imprimerie: ['RAPPORT', '#a8a0ff'],
   Coffre: ['COFFRE', NEON.amber],
   DEV: ['DEV', NEON.magenta],
+  Phare: ['VEILLE', '#4dff9a'],
   Garde: ['GARDE', '#3aa0ff'],
   Prison: ['POT DE MIEL', NEON.red],
   Sas: ['PORT 22', NEON.red],

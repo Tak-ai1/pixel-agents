@@ -28,6 +28,17 @@ describe('QG layout (ADR-016)', () => {
     }
   });
 
+  it('gives each desk character a seat in its own area (Argus at the Phare)', () => {
+    const seatAreas = new Set(
+      layout.furniture
+        .filter((f) => f.type === 'CUSHIONED_BENCH')
+        .map((f) => layout.areaTiles?.[f.row * layout.cols + f.col]),
+    );
+    for (const name of ['Alfred', 'Socrate', 'Future', 'Ember', 'Argus']) {
+      for (const area of LAB_AREA_MAPPINGS[name]) expect(seatAreas).toContain(area);
+    }
+  });
+
   it('places meetings, guards, the door and five cells', () => {
     const geo = qgGeometry(layout, layoutToTileMap(layout), new Set());
     expect(geo.meetingSpots.length).toBeGreaterThanOrEqual(4);

@@ -264,11 +264,11 @@ const MAP = [
   '#hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh#', // 11
   '#hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh#', // 12
   '########hh############hh####################', // 13
-  '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 14
-  '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 15
-  '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 16
-  '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 17
-  '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#JJJJJJJJJJJJJJ#', // 18
+  '#DDDDDDDDDDPPPPP#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 14
+  '#DDDDDDDDDDPPPPP#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 15
+  '#DDDDDDDDDDPPPPP#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 16
+  '#DDDDDDDDDDPPPPP#GGGGGGGGGGG#LL#MM#NN#OO#QQ#', // 17
+  '#DDDDDDDDDDPPPPP#GGGGGGGGGGG#JJJJJJJJJJJJJJ#', // 18
   '#DDDDDDDDDDDDDDD#GGGGGGGGGGGGJJJJJJJJJJJJJJ#', // 19
   '#DDDDDDDDDDDDDDD#GGGGGGGGGGGGJJJJJJJJJJJJJJ#', // 20
   '#DDDDDDDDDDDDDDD#GGGGGGGGGGG#JJJJJJJJJJJJJJ#', // 21
@@ -295,6 +295,7 @@ const ZONES = {
   K: ['Coffre', 1, hsl(38, 45, -55, -25)],
   h: [null, 9, hsl(258, 30, -62, -15)],
   D: ['DEV', 3, hsl(285, 40, -54, -20)],
+  P: ['Phare', 1, hsl(140, 40, -55, -22)],
   G: ['Garde', 5, hsl(215, 40, -56, -20)],
   X: ['Sas', 5, hsl(355, 45, -52, -18)],
   J: ['Prison', 5, hsl(345, 30, -60, -18)],
@@ -315,6 +316,7 @@ const AREA_COLORS = {
   Imprimerie: '#a8a0ff',
   Coffre: '#ffb020',
   DEV: '#ff2bd6',
+  Phare: '#4dff9a',
   Garde: '#3aa0ff',
   Sas: '#ff2a3d',
   Prison: '#ff2a3d',
@@ -397,7 +399,8 @@ place('LAB_VAULT', 41, 5);
 place('PLANT', 1, 11);
 place('BIN', 42, 12);
 
-// DEV: six desks (unzoned seats are handled below), a coffee corner.
+// DEV: five desks (unzoned seats are handled below), a coffee corner. The sixth desk, top
+// right, is the Phare: Argus's watch post (ADR-019), a zone of its own.
 for (const r of [15, 20]) for (const c of [2, 7, 12]) desk(c, r, 'PC_FRONT_OFF');
 place('COFFEE_TABLE', 3, 25);
 place('LARGE_PLANT', 13, 25);

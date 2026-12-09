@@ -43,6 +43,7 @@ export const LAB_AREA_MAPPINGS: Readonly<Record<string, string[]>> = {
   Socrate: ['SOC'],
   Future: ['Coaching'],
   Ember: ['Bibliothèque'],
+  Argus: ['Phare'],
   Courtier: ['Coffre'],
   'Rapport du lundi': ['Imprimerie'],
   Intrus: ['Sas'],

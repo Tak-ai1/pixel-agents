@@ -27,6 +27,7 @@ export const AGENT_NAMES: Record<LabAgentId, string> = {
   socrate: 'Socrate',
   future: 'Future',
   ember: 'Ember',
+  argus: 'Argus',
 };
 
 export const ACTION_LABELS: Record<string, string> = {

@@ -35,7 +35,7 @@ a click guard (`PixelAgentsViewProvider.ts`) and the wiring in `adapters/vscode/
 ## Look of the lab agents
 
 Create a user Directory named like a lab character (`Alfred`, `Socrate`, `Future`,
-`Ember`, `Courtier`, `Intrus`) and give it default characters: the bridge dresses that
+`Ember`, `Argus`, `Courtier`, `Intrus`) and give it default characters: the bridge dresses that
 character with them. Areas map on the same names.
 
 ## Build

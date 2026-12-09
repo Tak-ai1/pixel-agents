@@ -30,6 +30,7 @@ The office is a night-time headquarters, about 44 × 30 tiles, split into named 
 | **RAPPORT** | Printing room of the weekly honeypot report |
 | **COFFRE** | The broker's vault: privileged actions wait here for a human signature |
 | **DEV** | Lab for the Claude Code sessions of the PC (upstream behaviour) |
+| **VEILLE** | The Phare, corner of the DEV lab: desk of Argus, the watch agent (news digest) |
 | **GARDE** | Guard post with a world map of where intruders come from |
 | **PORT 22** | The entrance: the honeypot's public SSH port |
 | **POT DE MIEL** | The jail: five cells, one per tracked intruder |

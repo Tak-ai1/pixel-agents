@@ -10,7 +10,7 @@
 /** Intruders the broadcaster shows at once; the rest are only counted. */
 export const MAX_INTRUDERS = 5;
 
-export const LAB_AGENTS = ['alfred', 'socrate', 'future', 'ember'] as const;
+export const LAB_AGENTS = ['alfred', 'socrate', 'future', 'ember', 'argus'] as const;
 export type LabAgentId = (typeof LAB_AGENTS)[number];
 
 export interface LabTurn {
@@ -43,6 +43,7 @@ export function emptyLabState(): LabState {
       socrate: { busy: false },
       future: { busy: false },
       ember: { busy: false },
+      argus: { busy: false },
     },
     tools: new Map(),
     delegations: new Map(),

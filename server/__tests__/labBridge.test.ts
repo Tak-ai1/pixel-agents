@@ -13,6 +13,7 @@ const SNAPSHOT = {
     socrate: { occupe: false },
     future: { occupe: false },
     ember: { occupe: false },
+    argus: { occupe: false },
   },
   outils: { o1: { agent: 'socrate', outil: 'etat_hote', depuis: 1 } },
   delegations: { d1: { de: 'alfred', vers: 'socrate', depuis: 1 } },
@@ -49,6 +50,17 @@ describe('lab state mirror', () => {
     expect(state.delegations.get('d1')).toEqual({ from: 'alfred', to: 'socrate' });
     expect(state.intruders.get('i1')).toEqual({ country: 'Roumanie' });
     expect(state.report).toBeNull();
+  });
+
+  it('follows Argus (ADR-019) like the other agents', () => {
+    const state = idle();
+    expect(applyLabEvent(state, { type: 'tour.debut', agent: 'argus', prenom: 'Hamid' })).toBe(
+      true,
+    );
+    const argus = labView(state, true).get('argus')!;
+    expect(argus.label).toBe('Argus');
+    expect(argus.active).toBe(true);
+    expect(argus.tools[0].status).toBe('Répond à Hamid');
   });
 
   it('ignores junk', () => {
@@ -109,7 +121,7 @@ describe('lab view', () => {
 
   it('keeps the permanent cast offline and says so', () => {
     const view = labView(stateFromSnapshot(SNAPSHOT), false);
-    expect([...view.keys()]).toEqual(['alfred', 'socrate', 'future', 'ember', BROKER_KEY]);
+    expect([...view.keys()]).toEqual(['alfred', 'socrate', 'future', 'ember', 'argus', BROKER_KEY]);
     for (const character of view.values()) {
       expect(character.active).toBe(false);
       expect(character.tools[0].status).toBe('Flux coupé, reconnexion…');
@@ -123,7 +135,7 @@ describe('lab bridge', () => {
     const bridge = new LabBridge(store);
     bridge.snapshot(SNAPSHOT);
     const names = [...store.values()].map((a) => a.directoryName);
-    expect(names).toEqual(['Alfred', 'Socrate', 'Future', 'Ember', 'Courtier', 'Intrus']);
+    expect(names).toEqual(['Alfred', 'Socrate', 'Future', 'Ember', 'Argus', 'Courtier', 'Intrus']);
     for (const agent of store.values()) {
       expect(agent.providerId).toBe('lab');
       expect(agent.hooksOnly).toBe(true);

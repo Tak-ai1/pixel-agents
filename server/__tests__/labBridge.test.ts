@@ -54,9 +54,8 @@ describe('lab state mirror', () => {
 
   it('follows Argus (ADR-019) like the other agents', () => {
     const state = idle();
-    expect(applyLabEvent(state, { type: 'tour.debut', agent: 'argus', prenom: 'Hamid' })).toBe(
-      true,
-    );
+    const event = { type: 'tour.debut', agent: 'argus', prenom: 'Hamid' };
+    expect(applyLabEvent(state, event)).toBe(true);
     const argus = labView(state, true).get('argus')!;
     expect(argus.label).toBe('Argus');
     expect(argus.active).toBe(true);

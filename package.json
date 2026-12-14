@@ -155,7 +155,7 @@
     "allure-commandline": "^2.38.1",
     "allure-playwright": "^3.7.1",
     "esbuild": "^0.28.0",
-    "eslint": "^10.0.3",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
@@ -167,7 +167,7 @@
     "semver": "^7.8.5",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.54.0"
+    "typescript-eslint": "^8.75.0"
   },
   "lint-staged": {
     "adapters/vscode/**/*.ts": "eslint --fix",
@@ -180,14 +180,17 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
-    "@fastify/static": "^10.1.2",
+    "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.2.0",
     "fastify": "^5.8.5"
   },
   "overrides": {
     "jsonpath-plus": "^10.4.0",
     "brace-expansion": "^5.0.9",
-    "minimatch": "^10.1.1",
+    "minimatch": "^11.0.8",
+    "typescript-json-schema": {
+      "glob": "^14.0.9"
+    },
     "json-schema-migrate": {
       "ajv": "^6.15.0"
     },
